@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: solusphere_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: solusphere
+      MYSQL_USER: solusphere_user
+      MYSQL_PASSWORD: solusphere_password
+    ports:
+      - "3307:3306"  # Map to different host port to avoid conflicts
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - app-network
+
+  app:
+    build: .
+    container_name: solusphere_app
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_USER=solusphere_user
+      - DB_PASSWORD=solusphere_password
+      - DB_NAME=solusphere
+      - GIN_MODE=debug
+    networks:
+      - app-network
+
+volumes:
+  mysql_data:
+
+networks:
+  app-network:
+    driver: bridge
